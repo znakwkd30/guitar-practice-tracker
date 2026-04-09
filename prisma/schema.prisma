@@ -5,4 +5,43 @@ generator client {
 
 datasource db {
   provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int     @id @default(autoincrement())
+  email     String  @unique
+  name      String
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts  Account[]
+  practices Practice[]
+}
+
+model Account {
+  id            Int     @id @default(autoincrement())
+  userId        Int     @unique
+  provider      String // google / kakao
+  providerId    String
+  accessToken   String  @db.Text
+  refreshToken  String? @db.Text
+
+  user User @relation(fields: [userId], references: [id])
+  @@unique([provider, providerId])
+}
+
+model Practice {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  songTitle    String
+  duration     Int
+  practicedAt  DateTime @default(now())
+  memo         String?
+  recordingUrl String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
 }
